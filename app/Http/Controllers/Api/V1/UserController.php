@@ -113,7 +113,7 @@ class UserController extends BaseApiController
         // Delete user
         $user->delete();
 
-        return ApiResponse::success(null, 'Account deleted successfully');
+        return ApiResponse::noContent();
     }
 
     /**
@@ -147,7 +147,7 @@ class UserController extends BaseApiController
 
         $token->delete();
 
-        return ApiResponse::success(null, 'Token revoked successfully');
+        return ApiResponse::noContent();
     }
 
     /**
@@ -164,6 +164,6 @@ class UserController extends BaseApiController
         // Delete all tokens except current
         $user->tokens()->where('id', '!=', $currentTokenId)->delete();
 
-        return ApiResponse::success(null, 'All other tokens revoked successfully');
+        return ApiResponse::noContent();
     }
 }

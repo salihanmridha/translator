@@ -29,7 +29,7 @@ class AuthController extends BaseApiController
             'password' => Hash::make($validated['password']),
         ]);
 
-        $token = $user->createToken($validated['device_name'] ?? 'API Token')->plainTextToken;
+        $token = $user->createToken('API Token')->plainTextToken;
 
         return ApiResponse::created([
             'user' => $user,
@@ -47,7 +47,12 @@ class AuthController extends BaseApiController
     {
         $validated = $request->getValidatedWith();
 
-        if (!Auth::attempt($validated)) {
+        $credentials = [
+            'email' => $validated['email'],
+            'password' => $validated['password'],
+        ];
+
+        if (!Auth::attempt($credentials)) {
             return ApiResponse::unauthorized('Invalid credentials');
         }
 
@@ -58,7 +63,7 @@ class AuthController extends BaseApiController
             $user->tokens()->delete();
         }
 
-        $token = $user->createToken($validated['device_name'])->plainTextToken;
+        $token = $user->createToken('API Token')->plainTextToken;
 
         return ApiResponse::success([
             'user' => $user,
@@ -99,13 +104,12 @@ class AuthController extends BaseApiController
     public function refresh(Request $request)
     {
         $user = $request->user();
-        $deviceName = $request->get('device_name', 'API Token');
 
         // Revoke current token
         $request->user()->currentAccessToken()->delete();
 
         // Create new token
-        $token = $user->createToken($deviceName)->plainTextToken;
+        $token = $user->createToken('API Token')->plainTextToken;
 
         return ApiResponse::success([
             'user' => $user,

@@ -20,7 +20,7 @@ class ApiResponse
     {
         $response = [
             'success' => true,
-            'message' => $_message ?? 'Success',
+            'message' => $message ?? 'Success',
         ];
 
         if ($data instanceof JsonResource) {
@@ -147,14 +147,10 @@ class ApiResponse
     /**
      * Create a no content response.
      *
-     * @param string|null $message
      * @return JsonResponse
      */
-    public static function noContent(?string $message = null): JsonResponse
+    public static function noContent(): JsonResponse
     {
-        return response()->json([
-            'success' => true,
-            'message' => $message ?? 'Operation completed successfully',
-        ], 204);
+        return response()->json(null, 204);
     }
 }

@@ -49,13 +49,6 @@ class User extends Authenticatable
         ];
     }
 
-    /**
-     * Get the user's API tokens.
-     */
-    public function tokens()
-    {
-        return $this->hasMany(\Laravel\Sanctum\PersonalAccessToken::class);
-    }
 
     /**
      * Revoke all tokens for the user.

@@ -42,7 +42,6 @@ class LoginRequest extends BaseApiRequest
             'email.required' => 'Email address is required.',
             'email.email' => 'Please provide a valid email address.',
             'password.required' => 'Password is required.',
-            'device_name.max' => 'Device name must not exceed 255 characters.',
         ];
     }
 
@@ -56,7 +55,6 @@ class LoginRequest extends BaseApiRequest
         return [
             'email' => 'email address',
             'password' => 'password',
-            'device_name' => 'device name',
         ];
     }
 
@@ -69,10 +67,6 @@ class LoginRequest extends BaseApiRequest
     {
         $data = $this->validated();
 
-        // Set default device name if not provided
-        if (empty($data['device_name'])) {
-            $data['device_name'] = request()->userAgent() ?? 'Unknown Device';
-        }
 
         // Set default remember value if not provided
         if (!isset($data['remember'])) {

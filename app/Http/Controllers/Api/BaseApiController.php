@@ -193,11 +193,10 @@ abstract class BaseApiController extends Controller
     /**
      * Return a no content response.
      *
-     * @param string|null $message
      * @return \Illuminate\Http\JsonResponse
      */
-    protected function noContent(?string $message = null): \Illuminate\Http\JsonResponse
+    protected function noContent(): \Illuminate\Http\JsonResponse
     {
-        return ApiResponse::noContent($message);
+        return ApiResponse::noContent();
     }
 }

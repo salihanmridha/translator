@@ -29,9 +29,23 @@ Route::prefix('v1')->group(function () {
 
     // Protected routes
     Route::group(['middleware' => ['auth:sanctum', 'api']], function () {
+        // Token refresh
+        Route::post('/auth/refresh', [App\Http\Controllers\Api\V1\AuthController::class, 'refresh']);
+
         // User profile
         Route::get('/user/profile', [App\Http\Controllers\Api\V1\UserController::class, 'profile']);
         Route::put('/user/profile', [App\Http\Controllers\Api\V1\UserController::class, 'updateProfile']);
+
+        // User password
+        Route::put('/user/password', [App\Http\Controllers\Api\V1\UserController::class, 'updatePassword']);
+
+        // User account
+        Route::delete('/user/account', [App\Http\Controllers\Api\V1\UserController::class, 'deleteAccount']);
+
+        // User tokens
+        Route::get('/user/tokens', [App\Http\Controllers\Api\V1\UserController::class, 'tokens']);
+        Route::delete('/user/tokens/{tokenId}', [App\Http\Controllers\Api\V1\UserController::class, 'revokeToken']);
+        Route::delete('/user/tokens', [App\Http\Controllers\Api\V1\UserController::class, 'revokeAllTokens']);
 
         // Add other protected routes here
     });
