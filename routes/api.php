@@ -17,18 +17,14 @@ use Illuminate\Support\Facades\Route;
 // API Version 1
 Route::prefix('v1')->group(function () {
     // Public routes
-    Route::group(['middleware' => ['api']], function () {
-        // Authentication routes
-        Route::post('/auth/register', [App\Http\Controllers\Api\V1\AuthController::class, 'register']);
-        Route::post('/auth/login', [App\Http\Controllers\Api\V1\AuthController::class, 'login']);
-        Route::post('/auth/logout', [App\Http\Controllers\Api\V1\AuthController::class, 'logout'])
-            ->middleware('auth:sanctum');
+    Route::post('/auth/register', [App\Http\Controllers\Api\V1\AuthController::class, 'register']);
+    Route::post('/auth/login', [App\Http\Controllers\Api\V1\AuthController::class, 'login']);
 
-        // Add other public routes here
-    });
+    // Protected key management routes (logout is here because it requires auth context but is technically an auth action)
+    Route::post('/auth/logout', [App\Http\Controllers\Api\V1\AuthController::class, 'logout'])->middleware('auth:sanctum');
 
     // Protected routes
-    Route::group(['middleware' => ['auth:sanctum', 'api']], function () {
+    Route::middleware('auth:sanctum')->group(function () {
         // Token refresh
         Route::post('/auth/refresh', [App\Http\Controllers\Api\V1\AuthController::class, 'refresh']);
 
@@ -46,16 +42,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/user/tokens', [App\Http\Controllers\Api\V1\UserController::class, 'tokens']);
         Route::delete('/user/tokens/{tokenId}', [App\Http\Controllers\Api\V1\UserController::class, 'revokeToken']);
         Route::delete('/user/tokens', [App\Http\Controllers\Api\V1\UserController::class, 'revokeAllTokens']);
-
-        // Add other protected routes here
     });
 });
 
 // Health check endpoint
-Route::get('/health', function () {
-    return response()->json([
-        'status' => 'ok',
-        'timestamp' => now()->toISOString(),
-        'version' => '1.0.0'
-    ]);
-});
+Route::get('/health', App\Http\Controllers\Api\HealthController::class);
