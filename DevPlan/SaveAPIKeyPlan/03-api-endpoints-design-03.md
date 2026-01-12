@@ -127,47 +127,6 @@ Authorization: Bearer {token}
 
 ## 2. Model Access Management Endpoints
 
-### 2.1 Enable/Disable Models for API Key
-```http
-PUT /api/v1/keys/{keyId}/models
-Authorization: Bearer {token}
-Content-Type: application/json
-
-{
-  "models": [
-    {
-      "model_id": 1,
-      "is_enabled": true
-    },
-    {
-      "model_id": 2,
-      "is_enabled": false
-    }
-  ]
-}
-```
-
-**Response:**
-```json
-{
-  "success": true,
-  "data": {
-    "updated_models": [
-      {
-        "model_id": 1,
-        "model_name": "gpt-4o",
-        "is_enabled": true
-      },
-      {
-        "model_id": 2,
-        "model_name": "gpt-4o-mini",
-        "is_enabled": false
-      }
-    ]
-  }
-}
-```
-
 ### 2.2 Get Available Models for API Key
 ```http
 GET /api/v1/keys/{keyId}/models
@@ -212,163 +171,6 @@ Authorization: Bearer {token}
 }
 ```
 
-## 3. Translation Endpoints
-
-### 3.1 Get Supported Languages
-```http
-GET /api/v1/languages
-Authorization: Bearer {token}
-```
-
-**Response:**
-```json
-{
-  "success": true,
-  "data": [
-    {
-      "code": "en",
-      "name": "English",
-      "native_name": "English"
-    },
-    {
-      "code": "es",
-      "name": "Spanish",
-      "native_name": "Español"
-    }
-  ]
-}
-```
-
-### 3.2 Translate Text
-```http
-POST /api/v1/translate
-Authorization: Bearer {token}
-Content-Type: application/json
-
-{
-  "user_api_key_id": 123,
-  "model_id": 1,
-  "source_language": "en",
-  "target_language": "es",
-  "text": "Hello, how are you?"
-}
-```
-
-**Response:**
-```json
-{
-  "success": true,
-  "data": {
-    "request_id": 456,
-    "translated_text": "Hola, ¿cómo estás?",
-    "source_language": "en",
-    "target_language": "es",
-    "model_used": {
-      "id": 1,
-      "name": "gpt-4o",
-      "display_name": "GPT-4o"
-    },
-    "usage": {
-      "input_tokens": 8,
-      "output_tokens": 7,
-      "estimated_cost": 0.000015
-    },
-    "performance": {
-      "response_time_ms": 1250
-    },
-    "created_at": "2026-01-11T13:45:00Z"
-  }
-}
-```
-
-### 3.3 Get Translation History
-```http
-GET /api/v1/translations?page=1&limit=20&date_from=2026-01-01&date_to=2026-01-31
-Authorization: Bearer {token}
-```
-
-### 3.4 Get Translation Details
-```http
-GET /api/v1/translations/{requestId}
-Authorization: Bearer {token}
-```
-
-## 4. Usage & Analytics Endpoints
-
-### 4.1 Get Usage Statistics
-```http
-GET /api/v1/usage/stats?period=month&year=2026&month=1
-Authorization: Bearer {token}
-```
-
-**Response:**
-```json
-{
-  "success": true,
-  "data": {
-    "period": {
-      "type": "month",
-      "year": 2026,
-      "month": 1
-    },
-    "summary": {
-      "total_requests": 150,
-      "total_cost": 0.125,
-      "total_tokens": {
-        "input": 2500,
-        "output": 1800
-      },
-      "average_response_time_ms": 1200
-    },
-    "by_provider": [
-      {
-        "provider_name": "OpenAI",
-        "requests": 100,
-        "cost": 0.100,
-        "models": [
-          {
-            "model_name": "gpt-4o",
-            "requests": 80,
-            "cost": 0.085
-          }
-        ]
-      }
-    ]
-  }
-}
-```
-
-### 4.2 Get Usage by API Key
-```http
-GET /api/v1/usage/keys/{keyId}?period=week
-Authorization: Bearer {token}
-```
-
-## 5. Admin Endpoints
-
-### 5.1 Manage AI Providers
-```http
-GET /api/v1/admin/providers
-POST /api/v1/admin/providers
-PUT /api/v1/admin/providers/{providerId}
-DELETE /api/v1/admin/providers/{providerId}
-```
-
-### 5.2 Manage AI Models
-```http
-GET /api/v1/admin/models
-POST /api/v1/admin/models
-PUT /api/v1/admin/models/{modelId}
-DELETE /api/v1/admin/models/{modelId}
-```
-
-### 5.3 Get System Usage Analytics
-```http
-GET /api/v1/admin/analytics/usage
-GET /api/v1/admin/analytics/users
-GET /api/v1/admin/analytics/models
-```
-
 ## Error Response Format
 
 All endpoints return consistent error responses:
@@ -400,9 +202,7 @@ All endpoints return consistent error responses:
 
 ## Rate Limiting
 
-- Standard users: 100 requests per minute
-- Premium users: 500 requests per minute
-- Admin endpoints: 1000 requests per minute
+- 100 requests per minute
 
 ## Request/Response Examples
 
@@ -414,20 +214,10 @@ All endpoints return consistent error responses:
 4. System compares with admin-approved models
 5. Returns key with available models
 
-### Translation Request Flow
-
-1. User selects model and provides text
-2. System verifies user has access to the model
-3. System checks API key is valid
-4. System makes request to provider
-5. System logs usage and cost
-6. System returns translated text
-
 ## Security Considerations
 
 - API keys are encrypted in the database
 - Only partial key identifiers are returned in responses
 - All sensitive operations require authentication
-- Admin endpoints have additional role-based access control
 - Input validation and sanitization on all endpoints
 - SQL injection protection via Laravel Eloquent

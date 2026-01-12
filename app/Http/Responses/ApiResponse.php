@@ -24,7 +24,9 @@ class ApiResponse
         ];
 
         if ($data instanceof JsonResource) {
-            $response['data'] = $data->response()->getData(true);
+            $resourceData = $data->response()->getData(true);
+            // JsonResource returns ['data' => ...], so we extract the actual data
+            $response['data'] = $resourceData['data'] ?? $resourceData;
         } elseif ($data instanceof LengthAwarePaginator) {
             $response['data'] = $data->items();
             $response['meta'] = [

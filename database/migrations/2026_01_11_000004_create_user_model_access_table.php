@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('user_api_key_id')->constrained('user_api_keys')->onDelete('cascade');
             $table->foreignId('model_id')->constrained('ai_models')->onDelete('cascade');
             $table->boolean('is_enabled')->default(true);
+            $table->timestamp('last_used_at')->nullable();
             $table->integer('usage_count')->default(0);
             $table->timestamps();
 

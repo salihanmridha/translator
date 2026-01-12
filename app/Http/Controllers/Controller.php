@@ -21,7 +21,7 @@ use OpenApi\Attributes as OA;
     url: "https://opensource.org/licenses/MIT"
 )]
 #[OA\Server(
-    url: "http://localhost",
+    url: L5_SWAGGER_CONST_HOST,
     description: "API Server"
 )]
 #[OA\SecurityScheme(
@@ -42,6 +42,14 @@ use OpenApi\Attributes as OA;
 #[OA\Tag(
     name: "Token Management",
     description: "API endpoints for managing user access tokens"
+)]
+#[OA\Tag(
+    name: "API Keys",
+    description: "API Key management operations"
+)]
+#[OA\Tag(
+    name: "Models",
+    description: "Model management operations"
 )]
 #[OA\Tag(
     name: "Health Check",

@@ -42,6 +42,19 @@ Route::prefix('v1')->group(function () {
         Route::get('/user/tokens', [App\Http\Controllers\Api\V1\UserController::class, 'tokens']);
         Route::delete('/user/tokens/{tokenId}', [App\Http\Controllers\Api\V1\UserController::class, 'revokeToken']);
         Route::delete('/user/tokens', [App\Http\Controllers\Api\V1\UserController::class, 'revokeAllTokens']);
+
+        // API Key Management
+        Route::get('/keys', [App\Http\Controllers\Api\V1\ApiKeyController::class, 'index']);
+        Route::post('/keys', [App\Http\Controllers\Api\V1\ApiKeyController::class, 'store']);
+        Route::get('/keys/{keyId}', [App\Http\Controllers\Api\V1\ApiKeyController::class, 'show']);
+        Route::put('/keys/{keyId}', [App\Http\Controllers\Api\V1\ApiKeyController::class, 'update']);
+        Route::post('/keys/{keyId}/validate', [App\Http\Controllers\Api\V1\ApiKeyController::class, 'revalidate']);
+        Route::delete('/keys/{keyId}', [App\Http\Controllers\Api\V1\ApiKeyController::class, 'destroy']);
+        Route::get('/keys/{keyId}/models', [App\Http\Controllers\Api\V1\ApiKeyController::class, 'models']);
+        Route::put('/keys/{keyId}/models/{modelId}', [App\Http\Controllers\Api\V1\ApiKeyController::class, 'updateModelAccess']);
+
+        // Model Management
+        Route::get('/models/available', [App\Http\Controllers\Api\V1\ModelController::class, 'available']);
     });
 });
 

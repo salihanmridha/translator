@@ -15,7 +15,7 @@
     },
     "servers": [
         {
-            "url": "http://localhost",
+            "url": "http://localhost:8025",
             "description": "API Server"
         }
     ],
@@ -55,6 +55,473 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/keys": {
+            "get": {
+                "tags": [
+                    "API Keys"
+                ],
+                "summary": "List user API keys",
+                "operationId": "56dc10c731e426a0ca8cf48cea65c762",
+                "parameters": [
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Number of items per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of API keys",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ApiKeyListItem"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/components/schemas/PaginationMeta"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "API Keys"
+                ],
+                "summary": "Add a new API key",
+                "operationId": "daa3d66c05762e344968175e4a6bb69a",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "provider_id",
+                                    "key_name",
+                                    "api_key"
+                                ],
+                                "properties": {
+                                    "provider_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "key_name": {
+                                        "type": "string",
+                                        "example": "My OpenAI Key"
+                                    },
+                                    "api_key": {
+                                        "type": "string",
+                                        "example": "sk-actual-api-key-here"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "API key created successfully"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/keys/{keyId}": {
+            "get": {
+                "tags": [
+                    "API Keys"
+                ],
+                "summary": "Get API key details",
+                "operationId": "442fa2706e30ee0e9e7d2e196cfb9733",
+                "parameters": [
+                    {
+                        "name": "keyId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "API key details",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/ApiKeyWithModels"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "API key not found"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "API Keys"
+                ],
+                "summary": "Update API key",
+                "operationId": "be07443122ee3139d6f804ba74cd8716",
+                "parameters": [
+                    {
+                        "name": "keyId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "key_name": {
+                                        "type": "string",
+                                        "example": "Updated Key Name"
+                                    },
+                                    "is_active": {
+                                        "type": "boolean",
+                                        "example": false
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "API key updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/ApiKey"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "API key not found"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "API Keys"
+                ],
+                "summary": "Delete API key",
+                "operationId": "8b9c3eaeed7df4b73b42ebcf6312a9fc",
+                "parameters": [
+                    {
+                        "name": "keyId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "API key deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "API key deleted successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "API key not found"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/keys/{keyId}/validate": {
+            "post": {
+                "tags": [
+                    "API Keys"
+                ],
+                "summary": "Revalidate API key",
+                "operationId": "3a9cf1ed968cfc7d4f60abe276b4b0f3",
+                "parameters": [
+                    {
+                        "name": "keyId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "API key validation result",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "is_valid": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "API key not found"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/keys/{keyId}/models": {
+            "get": {
+                "tags": [
+                    "API Keys"
+                ],
+                "summary": "Get available models for API key",
+                "operationId": "fe9f215033fa507f51ceaf480a1971e5",
+                "parameters": [
+                    {
+                        "name": "keyId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Available models",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ModelInfo"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "API key not found"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/keys/{keyId}/models/{modelId}": {
+            "put": {
+                "tags": [
+                    "API Keys"
+                ],
+                "summary": "Update model access",
+                "operationId": "8aeb4980b97d5633148dbe0a31464ea2",
+                "parameters": [
+                    {
+                        "name": "keyId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "modelId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "is_enabled": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Model access updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/ModelAccess"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "API key or model not found"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
             }
         },
         "/api/v1/auth/register": {
@@ -463,6 +930,44 @@
                                 }
                             }
                         }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/models/available": {
+            "get": {
+                "tags": [
+                    "Models"
+                ],
+                "summary": "Get all available models for user",
+                "operationId": "7152804d74bbe6deb423f53e7dd009b1",
+                "responses": {
+                    "200": {
+                        "description": "Available models",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/AvailableModelsResponse"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
                     }
                 },
                 "security": [
@@ -945,6 +1450,312 @@
         }
     },
     "components": {
+        "schemas": {
+            "ApiKeyListItem": {
+                "description": "API key list item",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 123
+                    },
+                    "provider": {
+                        "$ref": "#/components/schemas/Provider"
+                    },
+                    "key_name": {
+                        "type": "string",
+                        "example": "My OpenAI Key"
+                    },
+                    "key_identifier": {
+                        "type": "string",
+                        "example": "sk-****abcd"
+                    },
+                    "is_valid": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "is_active": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "enabled_models_count": {
+                        "type": "integer",
+                        "example": 3
+                    },
+                    "usage_count": {
+                        "type": "integer",
+                        "example": 25
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-01-11T13:45:00Z"
+                    }
+                },
+                "type": "object"
+            },
+            "PaginationMeta": {
+                "description": "Pagination metadata",
+                "properties": {
+                    "current_page": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "last_page": {
+                        "type": "integer",
+                        "example": 5
+                    },
+                    "per_page": {
+                        "type": "integer",
+                        "example": 15
+                    },
+                    "total": {
+                        "type": "integer",
+                        "example": 67
+                    },
+                    "from": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "to": {
+                        "type": "integer",
+                        "example": 15
+                    }
+                },
+                "type": "object"
+            },
+            "ApiKeyWithModels": {
+                "description": "API key with available models",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 123
+                    },
+                    "provider": {
+                        "$ref": "#/components/schemas/Provider"
+                    },
+                    "key_name": {
+                        "type": "string",
+                        "example": "My OpenAI Key"
+                    },
+                    "key_identifier": {
+                        "type": "string",
+                        "example": "sk-****abcd"
+                    },
+                    "is_valid": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "is_active": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "last_validated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-01-11T13:45:00Z"
+                    },
+                    "validation_error": {
+                        "type": "string",
+                        "example": null,
+                        "nullable": true
+                    },
+                    "usage_count": {
+                        "type": "integer",
+                        "example": 25
+                    },
+                    "available_models": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ModelInfo"
+                        }
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-01-11T13:45:00Z"
+                    }
+                },
+                "type": "object"
+            },
+            "ApiKey": {
+                "description": "API key details",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 123
+                    },
+                    "provider": {
+                        "$ref": "#/components/schemas/Provider"
+                    },
+                    "key_name": {
+                        "type": "string",
+                        "example": "My OpenAI Key"
+                    },
+                    "key_identifier": {
+                        "type": "string",
+                        "example": "sk-****abcd"
+                    },
+                    "is_valid": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "is_active": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "last_validated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-01-11T13:45:00Z"
+                    },
+                    "validation_error": {
+                        "type": "string",
+                        "example": null,
+                        "nullable": true
+                    },
+                    "usage_count": {
+                        "type": "integer",
+                        "example": 25
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-01-11T13:45:00Z"
+                    }
+                },
+                "type": "object"
+            },
+            "Provider": {
+                "description": "AI Provider information",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "openai"
+                    },
+                    "display_name": {
+                        "type": "string",
+                        "example": "OpenAI"
+                    }
+                },
+                "type": "object"
+            },
+            "ModelInfo": {
+                "description": "Model information",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "model_name": {
+                        "type": "string",
+                        "example": "gpt-4"
+                    },
+                    "display_name": {
+                        "type": "string",
+                        "example": "GPT-4"
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "Advanced language model",
+                        "nullable": true
+                    },
+                    "max_tokens": {
+                        "type": "integer",
+                        "example": 8192,
+                        "nullable": true
+                    },
+                    "cost_per_input_token": {
+                        "type": "number",
+                        "example": 3.0e-5,
+                        "nullable": true
+                    },
+                    "cost_per_output_token": {
+                        "type": "number",
+                        "example": 6.0e-5,
+                        "nullable": true
+                    },
+                    "is_enabled": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "last_used_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-01-11T12:30:00Z",
+                        "nullable": true
+                    },
+                    "usage_count": {
+                        "type": "integer",
+                        "example": 10
+                    }
+                },
+                "type": "object"
+            },
+            "ModelAccess": {
+                "description": "Model access update response",
+                "properties": {
+                    "model_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "is_enabled": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "last_used_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-01-11T12:30:00Z",
+                        "nullable": true
+                    },
+                    "usage_count": {
+                        "type": "integer",
+                        "example": 10
+                    }
+                },
+                "type": "object"
+            },
+            "AvailableModelsResponse": {
+                "description": "Available models response structure",
+                "properties": {
+                    "providers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProviderWithKeys"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "ProviderWithKeys": {
+                "description": "Provider with API keys and models",
+                "properties": {
+                    "provider_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "provider_name": {
+                        "type": "string",
+                        "example": "openai"
+                    },
+                    "provider_display_name": {
+                        "type": "string",
+                        "example": "OpenAI"
+                    },
+                    "api_keys": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ApiKeyWithModels"
+                        }
+                    }
+                },
+                "type": "object"
+            }
+        },
         "securitySchemes": {
             "sanctum": {
                 "type": "http",
@@ -966,6 +1777,14 @@
         {
             "name": "Token Management",
             "description": "API endpoints for managing user access tokens"
+        },
+        {
+            "name": "API Keys",
+            "description": "API Key management operations"
+        },
+        {
+            "name": "Models",
+            "description": "Model management operations"
         },
         {
             "name": "Health Check",

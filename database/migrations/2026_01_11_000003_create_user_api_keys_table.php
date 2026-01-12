@@ -15,9 +15,9 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
             $table->foreignId('provider_id')->constrained('ai_providers')->onDelete('cascade');
-            //$table->string('key_name', 100);
+            $table->string('key_name', 100);
             $table->text('encrypted_api_key');
-            //$table->string('key_identifier', 255)->nullable();
+            $table->string('key_identifier', 255)->nullable();
             $table->boolean('is_valid')->default(false);
             $table->timestamp('last_validated_at')->nullable();
             $table->text('validation_error')->nullable();
